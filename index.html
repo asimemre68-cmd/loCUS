@@ -1,0 +1,378 @@
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+    <title>LOCUS</title>
+    
+    <meta name="theme-color" content="#181a1b">
+    <link rel="manifest" href="manifest.json">
+    <link rel="icon" type="image/png" href="icon.png">
+
+    <meta property="og:title" content="LOCUS">
+    <meta property="og:description" content="Profesyonel konum ve arazi notu aracı.">
+    <meta property="og:image" content="https://asimemre68-cmd.github.io/Locus/icon.png">
+    <meta property="og:url" content="https://asimemre68-cmd.github.io/Locus/">
+    <meta property="og:type" content="website">
+
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link href="https://fonts.googleapis.com/css2?family=Patrick+Hand&display=swap" rel="stylesheet">
+
+    <style>
+        body {
+            background-color: #181a1b; /* Koyu Mat Gri */
+            font-family: 'Patrick Hand', cursive;
+            margin: 0; padding: 0;
+            color: #e0e0e0;
+            display: flex; flex-direction: column; height: 100vh;
+            letter-spacing: 1px;
+            font-size: 19px;
+        }
+
+        /* HEADER */
+        header {
+            background-color: #202325;
+            padding: 15px 25px;
+            display: flex; justify-content: space-between; align-items: center;
+            border-bottom: 1px dashed #444;
+            box-shadow: 0 4px 20px rgba(0,0,0,0.4);
+            z-index: 10;
+        }
+        .logo-area { display: flex; align-items: center; gap: 10px; }
+        
+        /* LOGO STİLİ */
+        h1 { margin: 0; font-size: 32px; font-weight: 400; letter-spacing: 2px; color: #fff; }
+        h1 span { color: #4CAF50; }
+
+        /* MAIN CONTENT */
+        main { flex: 1; padding: 25px; overflow-y: auto; display: flex; flex-direction: column; }
+
+        /* İNDİRME BUTONU */
+        #install-app-btn {
+            display: none;
+            background: linear-gradient(135deg, #2196F3, #1976D2);
+            color: white; border: 2px solid rgba(255,255,255,0.1);
+            width: 100%; padding: 12px; border-radius: 12px;
+            font-size: 18px; cursor: pointer;
+            margin-bottom: 25px;
+            align-items: center; justify-content: center; gap: 10px;
+            font-family: 'Patrick Hand', cursive;
+            box-shadow: 0 5px 15px rgba(33, 150, 243, 0.3);
+            animation: fadeIn 1s;
+        }
+        @keyframes fadeIn { from { opacity: 0; transform: translateY(-10px); } to { opacity: 1; transform: translateY(0); } }
+
+        /* GPS KARTI */
+        .gps-card {
+            background: #25282c;
+            border-radius: 12px; padding: 20px 10px;
+            text-align: center; margin-bottom: 30px;
+            border: 1px solid #3a3f45;
+            box-shadow: 0 10px 30px rgba(0,0,0,0.3);
+            background-image: radial-gradient(#333 1px, transparent 1px);
+            background-size: 20px 20px;
+        }
+        
+        .card-label { 
+            font-size: 16px; color: #4CAF50; 
+            letter-spacing: 2px; margin-bottom: 15px; 
+            display: inline-block; border-bottom: 2px solid #4CAF50;
+        }
+        
+        .coords-group { display: flex; justify-content: center; gap: 10px; margin: 10px 0; }
+        .coord-box { text-align: center; flex: 1; }
+        
+        /* MOBİLDE TAŞMAYI ÖNLEYEN FONT AYARI */
+        .coord-val { 
+            font-size: 7vw; 
+            max-font-size: 32px; 
+            font-weight: 400; color: #ffffff; 
+            font-variant-numeric: tabular-nums; 
+        }
+        @media (min-width: 500px) { .coord-val { font-size: 32px; } }
+
+        .coord-label { font-size: 14px; color: #888; margin-top: 5px; }
+
+        /* KAYDET BUTONU */
+        .btn-save {
+            background: #4CAF50; 
+            color: #fff; border: none;
+            width: 100%; padding: 15px; border-radius: 10px;
+            font-size: 22px; cursor: pointer;
+            box-shadow: 0 5px 0 #2e7d32; 
+            transition: transform 0.1s;
+            display: flex; align-items: center; justify-content: center; gap: 12px;
+            font-family: 'Patrick Hand', cursive;
+        }
+        .btn-save:active { transform: translateY(4px); box-shadow: none; }
+        .btn-save svg { width: 28px; height: 28px; fill: white; }
+
+        /* LİSTE */
+        h2 { font-size: 20px; color: #888; margin-top: 40px; border-bottom: 1px dashed #444; padding-bottom: 5px; }
+
+        .location-list { list-style: none; padding: 0; margin-top: 15px; flex: 1; }
+        
+        .location-item {
+            background: #25282c; border-radius: 8px; padding: 15px;
+            margin-bottom: 12px; border: 1px solid #333;
+            display: flex; justify-content: space-between; align-items: center;
+            transition: border-color 0.2s;
+        }
+        .location-item:active { border-color: #4CAF50; }
+
+        .loc-info { flex: 1; }
+        .loc-name { font-size: 20px; color: #fff; }
+        .loc-meta { font-size: 14px; color: #999; margin-top: 2px; }
+        
+        .loc-actions { display: flex; gap: 10px; }
+        .btn-icon {
+            width: 40px; height: 40px; border-radius: 8px; border: none;
+            display: flex; justify-content: center; align-items: center; cursor: pointer;
+            font-size: 18px; transition: background 0.2s;
+        }
+        .btn-nav { background: #2c3e50; color: #4fc3f7; } 
+        .btn-del { background: #3e2723; color: #ef5350; }
+
+        /* CREDITS / İMZA */
+        .credits {
+            text-align: center; font-size: 14px; color: #555;
+            margin-top: auto; padding-top: 30px; padding-bottom: 10px;
+        }
+        .credits span { color: #4CAF50; }
+
+        /* MODAL */
+        #modal-overlay {
+            position: fixed; top: 0; left: 0; width: 100%; height: 100%;
+            background: rgba(0, 0, 0, 0.9); z-index: 100; display: none;
+            justify-content: center; align-items: center; backdrop-filter: blur(5px);
+        }
+        .modal {
+            background: #202325; padding: 25px; border-radius: 15px; width: 85%;
+            text-align: center; border: 1px solid #444;
+            box-shadow: 0 0 50px rgba(0,0,0,0.5);
+        }
+        .modal h3 { color: #fff; margin-top: 0; font-size: 24px; font-weight: 400; }
+        .modal input {
+            width: 90%; padding: 15px; margin: 20px 0; border: 2px solid #333;
+            border-radius: 8px; font-size: 20px; outline: none;
+            background: #181a1b; color: #fff; text-align: center; 
+            font-family: 'Patrick Hand', cursive;
+        }
+        .modal input:focus { border-color: #4CAF50; }
+        .modal-btns { display: flex; gap: 15px; justify-content: center; }
+        .btn-cancel { background: #333; color: #aaa; border: none; padding: 10px 25px; border-radius: 8px; font-size: 18px; font-family: 'Patrick Hand';}
+        .btn-confirm { background: #4CAF50; color: white; border: none; padding: 10px 25px; border-radius: 8px; font-size: 18px; font-family: 'Patrick Hand';}
+
+    </style>
+</head>
+<body>
+
+<header>
+    <div class="logo-area">
+        <span style="font-size: 26px;">📍</span>
+        <h1>LO<span>CUS</span></h1>
+    </div>
+    <div id="gps-status-light" style="width: 12px; height: 12px; background: #555; border-radius: 50%; box-shadow: 0 0 0 2px #333;"></div> 
+</header>
+
+<main>
+    <button id="install-app-btn">📲 UYGULAMAYI KUR</button>
+
+    <div class="gps-card">
+        <div class="card-label">CANLI KOORDİNATLAR</div>
+        <div class="coords-group">
+            <div class="coord-box">
+                <div class="coord-val" id="lat-display">--.-----</div>
+                <div class="coord-label">ENLEM</div>
+            </div>
+            <div style="width: 1px; background: #444;"></div>
+            <div class="coord-box">
+                <div class="coord-val" id="lon-display">--.-----</div>
+                <div class="coord-label">BOYLAM</div>
+            </div>
+        </div>
+    </div>
+
+    <button class="btn-save" onclick="handleSaveClick()">
+        <svg viewBox="0 0 24 24">
+            <path d="M12 2C8.13 2 5 5.13 5 9c0 5.25 7 13 7 13s7-7.75 7-13c0-3.87-3.13-7-7-7zm0 9.5c-1.38 0-2.5-1.12-2.5-2.5s1.12-2.5 2.5-2.5 2.5 1.12 2.5 2.5-1.12 2.5-2.5 2.5z"/>
+        </svg>
+        KONUMU SABİTLE
+    </button>
+
+    <h2>Kayıt Defteri</h2>
+    <ul class="location-list" id="saved-list"></ul>
+
+    <div class="credits">Developed by <span>Asım Emre</span></div>
+</main>
+
+<div id="modal-overlay">
+    <div class="modal">
+        <h3>Nokta Adı</h3>
+        <input type="text" id="loc-name-input" placeholder="Örn: Saha Ölçüm 1..." autocomplete="off">
+        <div class="modal-btns">
+            <button class="btn-cancel" onclick="closeModal()">İPTAL</button>
+            <button class="btn-confirm" onclick="saveLocation()">KAYDET</button>
+        </div>
+    </div>
+</div>
+
+<script>
+    // --- İNDİRME BUTONU ---
+    let deferredPrompt;
+    const installBtn = document.getElementById('install-app-btn');
+
+    window.addEventListener('beforeinstallprompt', (e) => {
+        e.preventDefault();
+        deferredPrompt = e;
+        installBtn.style.display = 'flex';
+    });
+
+    installBtn.addEventListener('click', async () => {
+        if (deferredPrompt) {
+            deferredPrompt.prompt();
+            const { outcome } = await deferredPrompt.userChoice;
+            deferredPrompt = null;
+            installBtn.style.display = 'none';
+        }
+    });
+
+    // --- DEĞİŞKENLER ---
+    let currentLat = null;
+    let currentLon = null;
+    let currentAcc = null;
+    
+    let watchID = null;
+
+    const latDisplay = document.getElementById('lat-display');
+    const lonDisplay = document.getElementById('lon-display');
+    const statusLight = document.getElementById('gps-status-light');
+    const listElement = document.getElementById('saved-list');
+    const modal = document.getElementById('modal-overlay');
+    const nameInput = document.getElementById('loc-name-input');
+
+    // --- GPS BAŞLAT ---
+    function startGPS() {
+        if (!('geolocation' in navigator)) {
+            return;
+        }
+
+        if (watchID !== null) return;
+
+        watchID = navigator.geolocation.watchPosition(
+            (position) => {
+                currentLat = position.coords.latitude;
+                currentLon = position.coords.longitude;
+                currentAcc = position.coords.accuracy;
+                
+                latDisplay.innerText = currentLat.toFixed(5); 
+                lonDisplay.innerText = currentLon.toFixed(5);
+                
+                statusLight.style.background = "#4CAF50"; 
+                statusLight.style.boxShadow = "0 0 10px #4CAF50";
+            },
+            (error) => {
+                statusLight.style.background = "#ef5350"; 
+                statusLight.style.boxShadow = "none";
+            },
+            { enableHighAccuracy: true, maximumAge: 0, timeout: 15000 }
+        );
+    }
+
+    window.addEventListener('load', startGPS);
+
+    // --- BUTONA BASINCA GPS ZORLAMA ---
+    function handleSaveClick() {
+        if (currentLat !== null) { 
+            modal.style.display = 'flex';
+            nameInput.value = "";
+            nameInput.focus();
+            return;
+        }
+
+        // GPS verisi yoksa tarayıcıyı zorla
+        statusLight.style.background = "#FFC107"; 
+        alert("📍 Konum alınamıyor.\n\nEğer GPS kapalıysa lütfen açılan pencerede 'Tamam' deyin veya telefonun konumunu açın.");
+        
+        navigator.geolocation.getCurrentPosition(
+            (position) => {
+                currentLat = position.coords.latitude;
+                currentLon = position.coords.longitude;
+                currentAcc = position.coords.accuracy;
+                
+                latDisplay.innerText = currentLat.toFixed(5); 
+                lonDisplay.innerText = currentLon.toFixed(5);
+                statusLight.style.background = "#4CAF50";
+
+                modal.style.display = 'flex';
+                nameInput.value = "";
+                nameInput.focus();
+            },
+            (error) => {
+                if(error.code === 1) {
+                    alert("⚠️ İZİN REDDEDİLDİ!\nTarayıcı ayarlarından konumu açın.");
+                } else if(error.code === 2) {
+                    alert("⚠️ GPS KAPALI!\nLütfen telefonun konum özelliğini açın.");
+                } else {
+                    alert("⚠️ SİNYAL YOK!\nDaha açık bir alana geçin.");
+                }
+                statusLight.style.background = "#ef5350";
+            },
+            { enableHighAccuracy: true, timeout: 10000 }
+        );
+    }
+
+    // --- VERİTABANI İSMİ DEĞİŞTİ (LOCUS) ---
+    // Eski veriler kaybolmasın diye eski ismi de tutabiliriz ama temiz başlangıç iyidir.
+    let savedLocations = JSON.parse(localStorage.getItem('locus_data')) || [];
+
+    function renderList() {
+        listElement.innerHTML = "";
+        savedLocations.slice().reverse().forEach((loc, index) => {
+            const realIndex = savedLocations.length - 1 - index;
+            const li = document.createElement('li');
+            li.className = 'location-item';
+            const mapLink = `https://www.google.com/maps/search/?api=1&query=${loc.lat},${loc.lon}`;
+            
+            li.innerHTML = `
+                <div class="loc-info" onclick="window.open('${mapLink}', '_blank')">
+                    <div class="loc-name">${loc.name}</div>
+                    <div class="loc-meta">${loc.date} • ${loc.lat.toFixed(5)}, ${loc.lon.toFixed(5)}</div>
+                </div>
+                <div class="loc-actions">
+                    <button class="btn-icon btn-nav" onclick="window.open('${mapLink}', '_blank')">🗺️</button>
+                    <button class="btn-icon btn-del" onclick="deleteLocation(${realIndex})">✕</button>
+                </div>
+            `;
+            listElement.appendChild(li);
+        });
+        if(savedLocations.length === 0) {
+            listElement.innerHTML = "<div style='text-align:center; color:#555; margin-top:40px; font-size:16px;'>KAYIT DEFTERİ BOŞ</div>";
+        }
+    }
+
+    function closeModal() { modal.style.display = 'none'; }
+
+    function saveLocation() {
+        const name = nameInput.value.trim() || "NOKTA #" + (savedLocations.length + 1);
+        const date = new Date().toLocaleString('tr-TR', { month: '2-digit', day: '2-digit', hour: '2-digit', minute:'2-digit'});
+        savedLocations.push({ name, lat: currentLat, lon: currentLon, acc: currentAcc, date });
+        localStorage.setItem('locus_data', JSON.stringify(savedLocations));
+        closeModal();
+        renderList();
+    }
+
+    function deleteLocation(index) {
+        if(confirm("Silmek istiyor musun?")) {
+            savedLocations.splice(index, 1);
+            localStorage.setItem('locus_data', JSON.stringify(savedLocations));
+            renderList();
+        }
+    }
+
+    renderList();
+
+    if ('serviceWorker' in navigator) { navigator.serviceWorker.register('./sw.js'); }
+</script>
+</body>
+</html>
